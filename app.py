@@ -123,7 +123,7 @@ def ai_analysis(title: str, kind: str, about: str, lang: str) -> dict[str, Any]:
 Верни только JSON следующей структуры:
 {{"overall": число, "scores": {{"Звучание": число, "Запоминаемость": число, "Доверие": число, "Современность": число, "Привлекательность": число}}, "associations": [строки], "strengths": [строки], "improvements": [строки], "alternatives": [строки], "summary": строка, "mode": "ИИ-анализ"}}"""
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.8-flash",
         contents=prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.7),
     )
@@ -148,8 +148,13 @@ if st.button("✨ Проанализировать название", type="prim
                 st.session_state["analysis_result"] = result
                 st.session_state["analysis_name"] = name.strip()
             except Exception as exc:
-                st.error("Не удалось обратиться к ИИ. Проверьте API-ключ и доступность бесплатного тарифа. Ниже можно использовать демонстрационный режим.")
-                st.caption(f"Техническая информация: {type(exc).__name__}")
+                st.error("Не удалось обратиться к ИИ. Ниже показана подробная техническая причина; API-ключ в ней скрыт.")
+                st.caption(f"Тип ошибки: {type(exc).__name__}")
+                # Show the provider's diagnostic message, but never echo the secret.
+                safe_detail = str(exc)
+                if API_KEY:
+                    safe_detail = safe_detail.replace(API_KEY, "[API-KEY СКРЫТ]")
+                st.code(safe_detail[:1800] or "Google SDK не вернул описание ошибки.")
                 st.session_state["analysis_result"] = offline_analysis(name.strip(), category, description.strip(), language)
                 st.session_state["analysis_name"] = name.strip()
 
